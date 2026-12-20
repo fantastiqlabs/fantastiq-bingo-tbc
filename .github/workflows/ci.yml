@@ -33,6 +33,10 @@ jobs:
         run: lua5.4 scripts/test_forever_boards.lua
       - name: Test safe custom deck JSON import and export
         run: lua5.4 scripts/test_custom_decks.lua
+      - name: Check TBC combat event filtering and automarks
+        run: lua5.4 scripts/test_combat_scans.lua
+      - name: Check announcement milestones
+        run: lua5.4 tests/bingo_announcement.lua
       - name: Test release publication policy
         run: python3 scripts/test_release_policy.py
       - name: Package addon

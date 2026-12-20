@@ -546,18 +546,15 @@ local function IsHitSubevent(subevent)
         or subevent == "SPELL_AURA_APPLIED"
 end
 
-local function SquareMatchesCombatEvent(square, subevent, sourceName, destName, destGUID, spellId, spellName)
+local function SquareMatchesCombatEvent(square, isDeath, sourceName, destName, spellId, spellName)
     if type(square) ~= "table" then return false end
 
     -- Named boss defeats and mob kills are inferred from the death's destination
     -- name; generic boxes intentionally do not match arbitrary deaths.
-    local deathTarget = GetNamedDeathTarget(square)
-    if deathTarget and (subevent == "UNIT_DIED" or subevent == "PARTY_KILL")
-        and ContainsEventPhrase(destName, deathTarget) then
-        return true
+    if isDeath then
+        local deathTarget = GetNamedDeathTarget(square)
+        return deathTarget ~= nil and ContainsEventPhrase(destName, deathTarget)
     end
-
-    if not IsHitSubevent(subevent) or destGUID ~= UnitGUID("player") then return false end
 
     -- The owner's Illidan blue-flame square maps to the ground-flame damage
     -- spell. The box text and mechanic are maintained together in its catalog entry.
@@ -640,8 +637,11 @@ function addon:OnCombatLogEvent()
     if not RaidBingoDB or not RaidBingoDB.autoMarkEvents or not CombatLogGetCurrentEventInfo then return end
     if not (UnitInRaid and UnitInRaid("player")) then return end
     local _, subevent, _, _, sourceName, _, _, destGUID, destName, _, _, spellId, spellName = CombatLogGetCurrentEventInfo()
+    -- Reject unrelated events once, before allocating a matcher or reading the card.
+    local isDeath = subevent == "UNIT_DIED" or subevent == "PARTY_KILL"
+    if not isDeath and (not IsHitSubevent(subevent) or destGUID ~= UnitGUID("player")) then return end
     self:AutoMarkMatchingSquares(function(square)
-        return SquareMatchesCombatEvent(square, subevent, sourceName, destName, destGUID, spellId, spellName)
+        return SquareMatchesCombatEvent(square, isDeath, sourceName, destName, spellId, spellName)
     end)
 end
 

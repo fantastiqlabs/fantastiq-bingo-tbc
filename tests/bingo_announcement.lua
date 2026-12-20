@@ -5,6 +5,7 @@ GameFontNormal = { GetFont = function() return "test-font", 12, "" end }
 SendChatMessage = function(message, channel) messages[#messages + 1] = { message, channel } end
 DoEmote = function(emote) emotes[#emotes + 1] = emote end
 assert(loadfile("raid_bingo_ui.lua"))("raid_bingo_addon", addon)
+function addon:IsFreeSpace(index) return index == 13 end
 function addon:GetPlayerMarks() return RaidBingoDB.playerMarks end
 function addon:SavePlayerMarks() end
 function addon:UpdateCard() end
